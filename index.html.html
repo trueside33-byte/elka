@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Моя ёлка</title>
+<meta name="claude:search" content="Новогодняя страница ссылок на соцсети в виде ёлки с игрушками. Нажатие на шар открывает площадку, нажатие на звезду поднимает метель. Прототип мини-приложения для Telegram.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 35%,#24457a,#0a1433 70%) #0a1433;color:#f4f8ff;font:700 14px Nunito,system-ui,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+h1{font:400 34px Lobster,cursive;margin:0;padding-top:18px}
+p{margin:4px 16px;color:#b9cdf0}
+#tree{position:relative;width:min(100%,400px,62vh);aspect-ratio:4/5;margin:8px auto}
+svg{width:100%;height:100%}
+#tree.shake{animation:shake .6s}
+.ball,#star{position:absolute;transform:translateX(-50%);border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-decoration:none}
+.ball{width:21%;transform-origin:50% 0}
+.ball i{display:grid;place-items:center;width:78%;aspect-ratio:1;margin:auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff9,transparent 28%),var(--c);box-shadow:0 0 18px var(--c);font:400 24px Lobster,cursive;color:#fff}
+.ball i::before{content:"";position:absolute;top:-7px;width:14px;height:10px;border-radius:3px;background:#e9c46a}
+.ball span{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;background:#0a1433d9;font-size:12px}
+.ball:active,.ball.swing{animation:swing .7s}
+#star{left:50%;top:-1%;font-size:48px;line-height:1;color:#ffd76a;text-shadow:0 0 20px #ffd76a;z-index:2}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;border-radius:12px}
+@keyframes swing{25%{transform:translateX(-50%) rotate(14deg)}55%{transform:translateX(-50%) rotate(-10deg)}80%{transform:translateX(-50%) rotate(5deg)}}
+@keyframes shake{20%,60%{transform:rotate(2deg)}40%,80%{transform:rotate(-2deg)}}
+@keyframes blink{50%{opacity:.25}}
+circle{animation:blink 1.8s infinite}circle:nth-of-type(2n){animation-delay:.9s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#intro{position:fixed;inset:0;z-index:3;border:0;background:#0a1433;color:inherit;font:400 24px Lobster,cursive;display:grid;place-content:center;justify-items:center;gap:28px;cursor:pointer;transition:opacity .6s .35s,visibility 0s .95s}
+#box{position:relative;width:130px;height:105px;background:linear-gradient(90deg,#c9273f 42%,#ffd76a 42% 58%,#c9273f 58%);border-radius:6px}
+#box::before{content:"";position:absolute;left:-10px;right:-10px;top:-26px;height:30px;border-radius:6px;background:linear-gradient(90deg,#e8334d 43%,#ffd76a 43% 57%,#e8334d 57%);transition:transform .5s}
+#intro.open{opacity:0;visibility:hidden}#intro.open #box::before{transform:translate(40px,-70px) rotate(30deg)}
+#garland{display:flex;justify-content:space-around;border-top:2px solid #ffffff55}
+#garland b{width:9px;height:14px;border-radius:50%;background:#ffd76a;box-shadow:0 0 10px currentColor;animation:blink 1.6s infinite}
+#garland b:nth-child(3n){background:#ff5c74;animation-delay:.5s}#garland b:nth-child(3n+1){background:#5ce0b0;animation-delay:1s}
+#share{margin:4px 0 20px;padding:11px 22px;border:0;border-radius:24px;background:#ffd76a;color:#0a1433;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<button id="intro"><span id="box"></span>Открой свой подарок</button>
+<div id="garland" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+<h1>С Новым годом!</h1>
+<p>Выбирай игрушку. А звезда вызывает метель.</p>
+<div id="tree">
+<svg viewBox="0 0 400 500" aria-hidden="true">
+<path fill="#6b4230" d="M178 440h44v50h-44z"/>
+<path fill="#1f7a5c" d="M200 30 305 190H95Z"/>
+<path fill="#19684f" d="M200 110 345 320H55Z"/>
+<path fill="#135541" d="M200 220 390 450H10Z"/>
+<path fill="none" stroke="#f4f8ff55" stroke-width="2" d="M130 160Q200 200 275 165M85 290Q200 350 318 292M45 420Q200 480 355 418"/>
+<g fill="#ffe08a"><circle cx="165" cy="177" r="5"/><circle cx="235" cy="178" r="5"/><circle cx="135" cy="313" r="5"/><circle cx="200" cy="321" r="5"/><circle cx="265" cy="314" r="5"/><circle cx="90" cy="438" r="5"/><circle cx="160" cy="449" r="5"/><circle cx="240" cy="449" r="5"/><circle cx="310" cy="438" r="5"/></g>
+</svg>
+<button id="star" aria-label="Вызвать метель">★</button>
+</div>
+<button id="share">Поделиться ёлкой</button>
+<canvas></canvas>
+<script>
+// ЗАМЕНИТЕ ССЫЛКИ НА СВОИ: название, адрес, буква, цвет, слева %, сверху %
+const links=[
+['Twitch','https://www.twitch.tv/zoxxa25','Tw','#8d46ff',50,19],
+['YouTube','https://www.youtube.com/@Zoxxa25','Yt','#e8273f',36,42],
+['TikTok','https://www.tiktok.com/@mozixone6?_r=1&_t=ZS-9CYI6xYTNDk','Tt','#d6247a',64,52],
+['Telegram','https://t.me/trusiksiside','Tg','#1f98d6',37,70]];
+const tree=document.getElementById('tree'),tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand()}
+for(const [name,url,letter,color,x,y] of links){
+  const a=document.createElement('a');
+  a.className='ball';a.href=url;a.target='_blank';a.rel='noopener';
+  a.style.cssText=`left:${x}%;top:${y}%;--c:${color}`;
+  a.innerHTML=`<i>${letter}</i><span>${name}</span>`;
+  a.onclick=e=>{
+    a.classList.remove('swing');void a.offsetWidth;a.classList.add('swing');
+    if(tg&&tg.initData){e.preventDefault();url.startsWith('https://t.me/')?tg.openTelegramLink(url):tg.openLink(url)}
+  };
+  tree.append(a);
+}
+// ЗАМЕНИТЕ НА ССЫЛКУ СВОЕГО БОТА
+const botLink='https://t.me/zoxxa_hub_bot?startapp';
+document.getElementById('intro').onclick=e=>{
+  e.currentTarget.classList.add('open');
+  if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
+};
+document.getElementById('share').onclick=()=>{
+  const u='https://t.me/share/url?url='+encodeURIComponent(botLink)+'&text='+encodeURIComponent('Загляни на мою новогоднюю ёлку');
+  tg&&tg.initData?tg.openTelegramLink(u):window.open(u,'_blank','noopener');
+};
+const cv=document.querySelector('canvas'),c=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let storm=0;
+const flakes=Array.from({length:160},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5}));
+function size(){cv.width=innerWidth;cv.height=innerHeight}
+size();onresize=size;
+function draw(){
+  c.clearRect(0,0,cv.width,cv.height);c.fillStyle='#ffffffcc';
+  flakes.forEach((f,i)=>{
+    if(i>70&&!storm)return;
+    f.y=(f.y+f.r*(storm?.004:.0008))%1;
+    f.x=(f.x+(storm?.006:Math.sin(f.y*12+i)*.0004)+1)%1;
+    c.beginPath();c.arc(f.x*cv.width,f.y*cv.height,f.r,0,7);c.fill();
+  });
+  if(storm)storm--;
+  if(!calm)requestAnimationFrame(draw);
+}
+draw();
+document.getElementById('star').onclick=()=>{
+  if(calm)return;
+  storm=200;tree.classList.remove('shake');void tree.offsetWidth;tree.classList.add('shake');
+  if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');
+};
+</script>
+</body>
+</html>
